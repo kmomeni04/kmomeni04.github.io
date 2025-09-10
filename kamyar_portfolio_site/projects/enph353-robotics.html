@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ENPH353 Autonomous Agent — Kamyar Momeni</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <div class="brand">KAMYAR</div>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">Engineering Portfolio</div>
+      <h1>Explore the work behind the builds.</h1>
+      <p>Deep dives with architecture diagrams, test results, and measurable outcomes.</p>
+      <a class="cta" href="../projects/index.html">Explore Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <h2>ENPH353 Autonomous Agent</h2>
+  <div class="card"><div class="body">
+<!-- ENPH 353 Robotics Project Summary -->
+<section>
+  <h1>ENPH 353 Robotics Project</h1>
+  <h2>Project Overview</h2>
+  <p>
+    This project, completed as part of ENPH 353 (Machine Learning for Robotics), focused on developing an autonomous robotic agent capable of navigating a simulated urban environment. Using a simulated TurtleBot in a Gazebo environment, our team developed sophisticated computer vision and machine learning algorithms to enable lane following, license plate reading, and pedestrian avoidance.
+  </p>
+  <p>
+    <a href="../Final_Report.pdf" target="_blank" class="cta">View Complete Project Report (PDF)</a>
+  </p>
+  
+  <h2>Technical Objectives</h2>
+  <ul>
+    <li>Implement robust lane detection and following using computer vision techniques</li>
+    <li>Develop a Convolutional Neural Network (CNN) for license plate character recognition</li>
+    <li>Create state machines for handling different driving scenarios (intersections, pedestrians, parking)</li>
+    <li>Design a modular software architecture with clear separation of concerns</li>
+    <li>Optimize performance for competition scoring metrics</li>
+  </ul>
+  
+  <h2>Technical Implementation</h2>
+  <p>
+    The system architecture consisted of several key components:
+  </p>
+  <ul>
+    <li><strong>Lane Following:</strong> HSV color filtering isolated lane markings from camera feed, and custom scanline algorithms calculated the optimal path. A proportional controller maintained the vehicle's position within lanes.</li>
+    <li><strong>License Plate Recognition:</strong> We implemented a custom CNN trained on synthetically generated license plate data. Homography transformation corrected perspective distortion before processing.</li>
+    <li><strong>State Management:</strong> A hierarchical state machine coordinated transitions between driving modes based on environmental cues.</li>
+    <li><strong>Debugging Interface:</strong> Custom PyQt GUI displayed real-time camera feeds, HSV filtering results, and control parameters.</li>
+  </ul>
+  
+  <h2>Results & Performance</h2>
+  <p>
+    Our implementation achieved:
+  </p>
+  <ul>
+    <li>99.8% accuracy in license plate character recognition</li>
+    <li>Robust lane following at varying lighting conditions</li>
+    <li>Complete course navigation in under 5 minutes</li>s
+    <li>Zero collisions with pedestrians or obstacles</li>
+    <li>Perfect score on final competition run</li>
+  </ul>
+  
+  <h2>Key Learnings</h2>
+  <p>
+    This project provided valuable insights into:
+  </p>
+  <ul>
+    <li>Integration of computer vision with robot control systems</li>
+    <li>Practical applications of convolutional neural networks</li>
+    <li>Robustness engineering for varying environmental conditions</li>
+    <li>Real-time system design and optimization</li>
+    <li>Effective testing methodologies for autonomous systems</li>
+  </ul>
+  
+  <p>
+    For complete technical details, methodology, and results analysis, please refer to our <a href="../Final_Report.pdf" target="_blank">comprehensive final report</a>.
+  </p>
+</section>
+  <p><strong>Outcome:</strong> Perfect-score run on a subsequent attempt; modular architecture with GUI for rapid debugging.</p>
+  </div></div>
+  <div class="card"><div class="body">
+  <h3>Highlights</h3>
+  <ul class="list">
+    <li>Subscribe to <code>/B1/camera1/image_raw</code>; publish <code>/B1/cmd_vel</code>.</li>
+    <li>HSV mask + scanline centroid → P-control for angular velocity.</li>
+    <li>CNN for clue-plate characters after homography warp.</li>
+  </ul>
+  </div></div>
+</section>
+<div class="footer">© 2025 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>

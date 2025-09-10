@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Trading Engine (.NET) — Kamyar Momeni</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <div class="brand">KAMYAR</div>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">Engineering Portfolio</div>
+      <h1>Explore the work behind the builds.</h1>
+      <p>Deep dives with architecture diagrams, test results, and measurable outcomes.</p>
+      <a class="cta" href="../projects/index.html">Explore Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <h2>Trading Engine (.NET)</h2>
+  <div class="card"><div class="body">
+    <p><strong>Role:</strong> Systems/backend • <strong>Stack:</strong> C#, .NET Generic Host, Options pattern, BackgroundService, DI, file logging.</p>
+    <p><strong>Outcome:</strong> Hosted service with configuration-bound settings and structured text logging.</p>
+    
+    <h3>Project Overview</h3>
+    <p>
+      This trading engine is a high-performance matching system that processes incoming buy and sell orders for various financial instruments. 
+      Built on .NET, it handles order execution, maintains market data, and provides real-time market updates with a focus on reliability and speed.
+    </p>
+    
+    <h3>Order Book Implementation</h3>
+    <p>
+      At the core of the trading engine is the order book system, which maintains a separate book for each traded instrument. Each order book:
+    </p>
+    <ul>
+      <li><strong>Manages order priority:</strong> Orders are organized in price-time priority, ensuring that the best prices (highest bids, lowest offers) and earliest orders at each price level are executed first.</li>
+      <li><strong>Supports multiple order types:</strong> The system handles market orders (execute immediately at best available price), limit orders (execute only at specified price or better), and stop orders (convert to market orders when a trigger price is reached).</li>
+      <li><strong>Processes order modifications:</strong> When orders are modified, the system maintains time priority for unchanged price levels but adjusts priority for price changes.</li>
+      <li><strong>Implements matching algorithm:</strong> When new orders arrive, the matching engine attempts to pair them with existing opposite-side orders based on price-time priority rules.</li>
+    </ul>
+    
+    <h3>Technical Implementation Details</h3>
+    <p>
+      The order book uses specialized data structures for optimal performance:
+    </p>
+    <ul>
+      <li><strong>Price level organization:</strong> Red-black trees map price levels to order queues, enabling O(log n) lookup times for best price discovery.</li>
+      <li><strong>Order storage:</strong> Within each price level, a linked list of orders maintains time priority with O(1) insertions and removals.</li>
+      <li><strong>Order lookup:</strong> A concurrent dictionary maps order IDs to order references, allowing O(1) access for modifications and cancellations.</li>
+      <li><strong>Thread safety:</strong> Reader-writer locks protect shared data structures while allowing concurrent reads for market data access.</li>
+    </ul>
+    
+    <h3>Performance Optimizations</h3>
+    <p>
+      To achieve high throughput and low latency:
+    </p>
+    <ul>
+      <li>Custom memory pooling reduces garbage collection pressure</li>
+      <li>Lock-free algorithms for read-heavy operations</li>
+      <li>Pre-allocation of frequently used data structures</li>
+      <li>Batched processing of market data updates</li>
+    </ul>
+  </div></div>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Architecture</h3>
+      <ul class="list">
+        <li><code>TradingHostServerBuilder</code> builds an <code>IHost</code> and registers options/logging.</li>
+        <li><code>TradingEngineServer</code> derives from <code>BackgroundService</code> for the main loop.</li>
+        <li><code>OrderBook</code> maintains buy/sell orders for a specific instrument with price-time priority.</li>
+        <li><code>MatchingEngine</code> processes new orders against the order book and executes trades.</li>
+        <li><code>OrderBookManager</code> maintains multiple order books across different instruments.</li>
+        <li><code>Program.cs</code> boots the host and runs it asynchronously.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Config (appsettings.json)</h3>
+      <pre><code>{
+  "LoggerConfiguration": { "LoggerType": "Text",
+    "TextLoggerConfiguration": {
+      "Directory": "C:\\TradingEngine",
+      "Filename": "TradingEngineServer",
+      "FileExtension": ".log"
+    }
+  },
+  "TradingEngineServerConfig": {
+    "TradingEngineServerSettings": { "Port": 12000 }
+  }
+}</code></pre>
+    </div></div>
+  </div>
+</section>
+<div class="footer">© 2025 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>
