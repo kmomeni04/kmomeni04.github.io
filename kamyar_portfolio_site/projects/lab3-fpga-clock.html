@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FPGA Digital Clock & Alarm — Lab 3 Project</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <div class="brand">KAMYAR</div>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:30vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">Lab 3 — FPGA Project</div>
+      <h1>FPGA Digital Clock & Alarm</h1>
+      <p>VHDL-based modular digital clock and alarm system implemented on FPGA hardware.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Project Overview</h2>
+  <div class="card"><div class="body">
+    <p>
+      This project implements a digital clock and alarm system using VHDL on an FPGA. The design features modular components for clock division, time counting, and alarm comparison, with outputs displayed on 7-segment displays.<br><br>
+      The entire hardware design, simulation, and synthesis workflow was completed using <strong>Intel Quartus Prime</strong>. I wrote and managed VHDL source files, created block diagrams, and assigned FPGA pins within Quartus. Functional verification was performed using built-in simulation tools and waveform viewers, allowing me to debug timing and logic before programming the FPGA board.<br><br>
+      After successful simulation, the design was synthesized and uploaded to the FPGA development board for real hardware testing. This process provided hands-on experience with the full digital design lifecycle, from HDL coding to hardware deployment.
+    </p>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>Key VHDL Code</h2>
+  <div class="card"><div class="body">
+    <h3>Clock Divider (clock_divider.vhd)</h3>
+    <pre><code>library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_ARITH.ALL;
+use IEEE.STD_LOGIC_UNSIGNED.ALL;
+
+entity clock_divider is
+    Port ( clk : in STD_LOGIC;
+           reset : in STD_LOGIC;
+           clk_out : out STD_LOGIC);
+end clock_divider;
+
+architecture Behavioral of clock_divider is
+    signal count : integer range 0 to 24999999 := 0;
+    signal clk_reg : STD_LOGIC := '0';
+begin
+    process(clk, reset)
+    begin
+        if reset = '1' then
+            count <= 0;
+            clk_reg <= '0';
+        elsif rising_edge(clk) then
+            if count = 24999999 then
+                count <= 0;
+                clk_reg <= not clk_reg;
+            else
+                count <= count + 1;
+            end if;
+        end if;
+    end process;
+    clk_out <= clk_reg;
+end Behavioral;
+</code></pre>
+    <p><strong>Function:</strong> Divides the high-frequency input clock to generate a 1 Hz signal for timekeeping.</p>
+  </div></div>
+
+  <div class="card"><div class="body">
+    <h3>Alarm Logic (Clock_Alarm.vhd excerpt)</h3>
+    <pre><code>process(clk, reset)
+begin
+    if reset = '1' then
+        -- reset logic
+    elsif rising_edge(clk) then
+        if (current_hour = alarm_hour and current_min = alarm_min and current_sec = alarm_sec) then
+            alarm_on <= '1';
+        else
+            alarm_on <= '0';
+        end if;
+    end if;
+end process;
+</code></pre>
+    <p><strong>Function:</strong> Compares the current time to the set alarm time and activates the alarm output when they match.</p>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>Explanation of Key Modules & Workflow</h2>
+  <div class="card"><div class="body">
+    <ul>
+      <li><strong>Clock Divider:</strong> Reduces the FPGA's high-frequency clock to a 1 Hz signal, enabling accurate second-by-second timekeeping.</li>
+      <li><strong>Time Counter:</strong> Increments seconds, minutes, and hours, rolling over appropriately (not shown in full for brevity).</li>
+      <li><strong>Alarm Logic:</strong> Continuously checks if the current time matches the alarm time and triggers the alarm output when matched.</li>
+      <li><strong>Display Driver:</strong> Converts binary time values to 7-segment display signals (not shown in full for brevity).</li>
+    </ul>
+    <p>
+      <strong>Development Workflow:</strong><br>
+      <ol>
+        <li>Wrote and organized VHDL modules in Quartus Prime</li>
+        <li>Simulated each module and the full design using Quartus simulation tools and waveform viewers</li>
+        <li>Debugged logic and timing issues in simulation before hardware upload</li>
+        <li>Assigned FPGA pins and synthesized the design in Quartus</li>
+        <li>Uploaded the bitstream to the FPGA board and tested the system in real hardware</li>
+      </ol>
+      This approach ensured a robust, testable, and reliable digital system, and provided valuable experience with industry-standard FPGA development tools.
+    </p>
+  </div></div>
+</section>
+
+<div class="footer">© 2025 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>
