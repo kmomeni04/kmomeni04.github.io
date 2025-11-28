@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BLDC Motor Controller — Kamyar Momeni</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+    <div class="container nav">
+        <div class="brand">KAMYAR</div>
+        <div class="navlinks">
+            <a href="../index.html">Home</a>
+            <a href="../projects/index.html">Projects</a>
+            <a href="../resume.html">Resume</a>
+        </div>
+    </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:40vh;">
+    <div class="wrap container">
+        <div style="max-width:760px;">
+            <div class="kicker">Project</div>
+            <h1>BLDC Motor Controller</h1>
+            <p>Compact BLDC motor controller with field-oriented control (FOC), sensorless commutation, and current sensing for robotics and EV projects.</p>
+            <a class="cta" href="../projects/index.html">All Projects</a>
+            <a class="cta secondary" href="../resume.html">Resume</a>
+        </div>
+    </div>
+</section>
+
+
+<section class="section">
+    <h2>BLDC Motor Controller</h2>
+    <div class="card"><div class="body">
+    <section>
+        <h1>BLDC Motor Controller Design</h1>
+        <h2>Project Overview</h2>
+        <p>
+            This project implements a sensorless BLDC driver using Field-Oriented Control (FOC) on an STM32 microcontroller. It focuses on efficient torque control, reliable startup from standstill, and robust electrical protection including current sensing and thermal safeguards.
+        </p>
+    
+        <h2>Technical Contributions</h2>
+        <ul>
+            <li>Implemented FOC algorithm with space vector PWM for smooth torque control</li>
+            <li>Developed sensorless commutation using back-EMF detection for rotor position estimation</li>
+            <li>Integrated current sensing with ADC and implemented overcurrent shutdown</li>
+            <li>Designed PWM and gate-drive timing with configurable dead-time for MOSFET safety</li>
+            <li>Created firmware for telemetry and tuning via UART</li>
+        </ul>
+    
+        <h2>Technical Challenges</h2>
+        <ul>
+            <li><strong>Sensorless Startup:</strong> Estimating rotor position at low speed required a robust open-loop alignment and ramp strategy to transition into closed-loop FOC.</li>
+            <li><strong>Thermal & Current Protection:</strong> Accurate ADC calibration and fast interrupt handling were necessary to prevent MOSFET overheating during faults.</li>
+            <li><strong>PCB Layout:</strong> High-current traces and gate-drive placement were critical to minimize switching noise and ensure thermal reliability.</li>
+        </ul>
+    
+        <h2>Methodologies</h2>
+        <ol>
+            <li>System design and requirement capture</li>
+            <li>Control algorithm development and simulation in MATLAB</li>
+            <li>Firmware implementation on STM32 with HAL and timer/PWM configuration</li>
+            <li>PCB design considerations and prototype fabrication</li>
+            <li>Hardware-in-the-loop testing and iterative tuning</li>
+        </ol>
+    
+            <h2>Schematic & PCB</h2>
+            <p style="color:var(--muted)">The schematic below (sourced from the project files) illustrates the core power and control sections of the BLDC controller. It highlights the 3-phase MOSFET bridge, isolated gate-driver stage, current-sensing shunt and ADC interface, MCU connections for PWM and feedback, bulk/decoupling capacitors, and external connector pinouts used for phase outputs and power input.</p>
+            <div style="text-align:center;margin:12px 0">
+                <img src="../assets/images/BLD-Motor/image1.png" alt="BLDC controller schematic" style="max-width:100%;border-radius:8px;box-shadow:0 6px 18px rgba(2,6,23,0.4)" />
+            </div>
+            <p style="color:var(--muted)">
+                Key blocks visible in the schematic:
+            </p>
+            <ul style="color:var(--muted); padding-left:18px">
+                <li><strong>Power Stage:</strong> Three half-bridges (six MOSFETs) arranged for 3-phase drive with proper gate-drive routing and dead-time configuration.</li>
+                <li><strong>Gate Drivers:</strong> Isolated/non-isolated gate drivers with level shifting and bootstrap circuitry for high-side MOSFETs.</li>
+                <li><strong>Current Sensing & ADC:</strong> Low-side/inline shunt resistor feeding the MCU's ADC with filtering and gain stage for precise current control and protection.</li>
+                <li><strong>MCU Interface:</strong> PWM outputs, ADC inputs, UART/telemetry header, and programming/debug connector.</li>
+                <li><strong>Supply & Decoupling:</strong> Bulk capacitors, local decoupling near MOSFETs and MCU, and a regulated gate-drive supply.</li>
+                <li><strong>Protection:</strong> Overcurrent detection, MOSFET desaturation or temperature monitoring footprints, and optional TVS diodes on power rails.</li>
+            </ul>
+    
+        <h2>Results & Outcomes</h2>
+        <ul>
+            <li>Functional prototype demonstrating FOC with smooth torque and configurable limits</li>
+            <li>Successful sensorless startup and transition to closed-loop control</li>
+            <li>Firmware tools for telemetry and real-time parameter tuning</li>
+        </ul>
+    
+        <h2>Key Learnings</h2>
+        <ul>
+            <li>Practical implementation of FOC on embedded platforms</li>
+            <li>Importance of PCB layout for power electronics</li>
+            <li>ADC calibration, filtering, and fast protection loops for safety</li>
+        </ul>
+    </section>
+    </div></div>
+    <div class="card"><div class="body">
+    <h3>Technical Skills Applied</h3>
+    <ul class="list">
+        <li>Embedded C (STM32)</li>
+        <li>Field-Oriented Control (FOC)</li>
+        <li>Power electronics and PCB layout</li>
+        <li>MATLAB simulation and control verification</li>
+        <li>Altium / KiCad for PCB design</li>
+    </ul>
+    </div></div>
+</section>
+<div class="footer">© 2025 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>
