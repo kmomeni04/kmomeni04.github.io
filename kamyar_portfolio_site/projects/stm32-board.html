@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>STM32 Board — Kamyar Momeni</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <div class="brand">KAMYAR</div>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">PCB Design</div>
+      <h1>STM32 Sensor Fusion Board</h1>
+      <p>High-density mixed-signal PCB for sensor fusion and data logging with integrated IMU, barometer, and SD card storage.</p>
+      <a class="cta" href="../projects/index.html">All Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <h2>STM32 Sensor Fusion Board</h2>
+  <div class="card"><div class="body">
+  <section>
+    <h1>Custom STM32F411 Mixed-Signal PCB</h1>
+    <h2>Project Overview</h2>
+    <p>
+      Designed a compact, high-density mixed-signal PCB centered on the STM32F411CEU6 microcontroller. This standalone embedded system integrates multiple sensors (IMU and barometric pressure) with high-speed data acquisition and on-board storage, enabling real-time sensor fusion applications while maintaining a miniature footprint.
+    </p>
+    
+    <h2>Core Objectives</h2>
+    <ul>
+      <li>Design a standalone embedded system capable of high-speed data acquisition from multiple sensors</li>
+      <li>Maintain a compact, high-density PCB footprint suitable for mobile and space-constrained applications</li>
+      <li>Ensure robust signal integrity and power delivery across analog and digital subsystems</li>
+    </ul>
+    
+    <h2>Key Integrated Features</h2>
+    <ul>
+      <li><strong>Processing:</strong> STM32F4 MCU with dedicated SWD debug and Tag-Connect interfaces for seamless development</li>
+      <li><strong>Sensors:</strong> MPU-6050 (Inertial Measurement Unit) and SPL06-001 (Barometric Pressure Sensor) on dual I2C buses</li>
+      <li><strong>Storage & I/O:</strong> Integrated SD Card slot via SDIO and 6-pin GPIO expansion connector</li>
+      <li><strong>Power:</strong> 5V USB input regulated to stable 3.3V rail with comprehensive decoupling and filtering</li>
+    </ul>
+    
+    <h2>Schematic Design & Component Integration</h2>
+    <p>
+      The schematic was designed to ensure signal integrity and robust power delivery across three main functional blocks:
+    </p>
+    <ul>
+      <li><strong>Power Management:</strong> MIC5219-3.3 LDO regulator converts +5V USB to +3.3V with ferrite bead (FB100) filtering on input to suppress high-frequency USB noise</li>
+      <li><strong>MCU Subsystem:</strong> 16MHz external crystal (Y200) with 10pF load capacitors; comprehensive decoupling network (C202-C207) from 100nF to 2.2µF; RCLAMP0521P-N ESD protection on USB and debug headers</li>
+      <li><strong>Sensor Interfacing:</strong> Dual I2C buses (I2C1 for IMU at 0x68; I2C2 for Barometer at 0x77) to prevent address conflicts and optimize bus traffic</li>
+    </ul>
+    
+    <h2>High-Density PCB Layout & Routing</h2>
+    <p>
+      The physical layout was implemented on a 4-layer PCB to optimize thermal management and electromagnetic interference (EMI) suppression:
+    </p>
+    <ul>
+      <li><strong>Layer Stackup:</strong> Top layer for signal and power routing; internal layers dedicated to ground and power planes providing low-impedance return paths; bottom layer for secondary signal routing and +3.3V distribution</li>
+      <li><strong>Advanced Routing Techniques:</strong> Serpentine routing on high-speed data lines for length matching; thermal relief on MCU center pad with thermal vias for effective heat dissipation; via-in-pad techniques to maintain compact footprint</li>
+    </ul>
+    
+    <h2>Engineering Challenges & Iterations</h2>
+    <ul>
+      <li><strong>High-Current Switching Noise:</strong> SD card write cycles caused voltage dips on MCU rail. Solution: Integrated dedicated 100Ω ferrite bead (FB200) and additional 2.2µF bulk capacitance (C212) on 3V3_SD line to isolate switching transients</li>
+      <li><strong>Board Area Optimization:</strong> Transitioned debug interface from standard header to Tag-Connect (J201) footprint, saving significant board area and enabling barometer integration without size increase</li>
+    </ul>
+    
+    <h2>Key Learnings</h2>
+    <ul>
+      <li>Advanced PCB layout techniques for multi-layer, mixed-signal designs</li>
+      <li>Power distribution and decoupling strategies for sensitive analog/digital interfaces</li>
+      <li>High-speed I2C bus management with multiple slave devices</li>
+      <li>Thermal management and ESD protection in compact form factors</li>
+    </ul>
+  </section>
+  </div></div>
+  <div class="card"><div class="body">
+  <h3>Technical Skills Applied</h3>
+  <ul class="list">
+    <li>PCB schematic design (Altium/KiCad)</li>
+    <li>High-density PCB layout and routing</li>
+    <li>Mixed-signal circuit design</li>
+    <li>Power delivery and decoupling strategies</li>
+    <li>I2C/SDIO protocol integration</li>
+    <li>Thermal and EMI management</li>
+    <li>STM32F4 microcontroller configuration</li>
+  </ul>
+  </div></div>
+</section>
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>

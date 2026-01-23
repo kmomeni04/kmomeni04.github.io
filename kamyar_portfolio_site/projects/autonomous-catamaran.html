@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Autonomous Catamaran — Kamyar Momeni</title>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <div class="brand">KAMYAR</div>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="../projects/index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">Robotics & Power Electronics</div>
+      <h1>Energy-Autonomous Underactuated Catamaran</h1>
+      <p>Solar-powered autonomous vessel with MPPT energy harvesting, dual propulsion ESCs, and RL-based autonomous docking via computer vision.</p>
+      <a class="cta" href="../projects/index.html">All Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <h2>Energy-Autonomous Underactuated Catamaran</h2>
+  <div class="card"><div class="body">
+  <section>
+    <h1>Solar-Powered Autonomous Catamaran System</h1>
+    <h2>Project Overview</h2>
+    <p>
+      Designed and instrumented an autonomous, underactuated catamaran capable of long-duration energy-autonomous navigation. The core objective was to achieve energy autonomy through a hybrid solar-battery power system with Maximum Power Point Tracking (MPPT), enabling the vessel to dock and recharge autonomously using computer vision guidance integrated with a Reinforcement Learning (RL) agent.
+    </p>
+    
+    <h2>Role & Technical Leadership</h2>
+    <p>
+      As the Electrical & Integrated Systems Lead, I focused on the design and spatial arrangement of the onboard electrical system. This involved specifying key components (batteries, PV cells, motors), selecting a robust solar manager and Battery Management System (BMS), and designing voltage regulation stages to efficiently feed power into the dual propulsion motors.
+    </p>
+    
+    <h2>System-Level Architecture</h2>
+    <p>
+      The system is divided into three distinct electrical subsystems:
+    </p>
+    <ul>
+      <li><strong>Power Management Unit (PMU):</strong> Custom energy harvesting stage integrating a ~5.5W solar array with Li-Ion buffer battery via Maximum Power Point Tracking (MPPT) for optimal energy extraction</li>
+      <li><strong>Propulsion Drive:</strong> Dual 7.4V water-resistant DC brush motors driven by Electronic Speed Controllers (ESCs) for differential thrust steering and underactuated control</li>
+      <li><strong>Wireless Command Link:</strong> Low-latency telemetry bridge using dual ESP32 microcontrollers to interface onboard hardware with external Reinforcement Learning (RL) agent for autonomous decision-making</li>
+    </ul>
+    
+    <h2>Power Electronics & Energy Management</h2>
+    <h3>Solar Harvesting & MPPT Design</h3>
+    <p>
+      To enable long-term autonomous deployment, I designed a power architecture centered around energy efficiency:
+    </p>
+    <ul>
+      <li><strong>Topology:</strong> Solar input stage feeds into MPPT controller to maximize extraction from 9V 5.5W photovoltaic cells, even under varying lighting conditions</li>
+      <li><strong>Buffer Storage:</strong> Implemented charge controller circuit to manage Li-Ion buffer battery, ensuring safe charging curves (constant current/constant voltage) and preventing deep discharge during motor surges</li>
+      <li><strong>Voltage Regulation:</strong>
+        <ul>
+          <li>Logic Rail: Regulated 3.3V for ESP32 microcontrollers and onboard sensors</li>
+          <li>Motor Rail: 9V Boost Converter stage maintains consistent voltage for ESCs, ensuring motor thrust remains linear and predictable even as battery voltage drops during operation</li>
+        </ul>
+      </li>
+    </ul>
+    
+    <h2>Key Technical Contributions</h2>
+    <ul>
+      <li>Designed hybrid solar-battery power management with MPPT for maximum energy harvesting efficiency</li>
+      <li>Selected and integrated robust BMS to optimize charging, protection, and discharge management</li>
+      <li>Implemented dual voltage regulation stages (3.3V logic, 9V motor) with appropriate decoupling and filtering</li>
+      <li>Specified and integrated dual 7.4V DC motors with ESC-based differential thrust steering for underactuated control</li>
+      <li>Architected wireless command link using dual ESP32 modules for telemetry and RL agent integration</li>
+      <li>Optimized power distribution to minimize losses and ensure stable operation during high-current motor surges</li>
+    </ul>
+    
+    <h2>System Integration & Challenges</h2>
+    <ul>
+      <li><strong>Energy Autonomy:</strong> Balanced solar harvesting capacity with battery storage to enable continuous operation without external recharging</li>
+      <li><strong>Voltage Stability:</strong> Designed boost converter stage to maintain stable motor voltage despite battery voltage variations from discharge cycles</li>
+      <li><strong>Underactuated Control:</strong> Dual propulsion motors with independent ESC control enables differential thrust steering without a rudder (underactuated design)</li>
+      <li><strong>Autonomous Docking:</strong> Integrated ESP32-based computer vision system with external RL agent for autonomous dock guidance and charging</li>
+    </ul>
+    
+    <h2>Results & Outcomes</h2>
+    <ul>
+      <li>Fully functional autonomous catamaran demonstrating energy-autonomous operation over extended missions</li>
+      <li>MPPT-optimized solar harvesting extending mission duration and reducing battery dependency</li>
+      <li>Robust power management system with configurable charging and protection profiles</li>
+      <li>Successful integration of RL-based autonomous docking with computer vision guidance</li>
+      <li>Dual-ESP32 wireless telemetry system enabling real-time monitoring and command from external RL agent</li>
+    </ul>
+    
+    <h2>Key Learnings</h2>
+    <ul>
+      <li>Advanced power electronics design for renewable energy applications</li>
+      <li>MPPT algorithms and energy harvesting optimization</li>
+      <li>Battery management systems (BMS) and safe charging/discharge profiles</li>
+      <li>Voltage regulation and power distribution for multi-stage systems</li>
+      <li>Integration of wireless telemetry with machine learning agents</li>
+      <li>Underactuated control and differential thrust steering principles</li>
+      <li>Systems engineering for autonomous robotics platforms</li>
+    </ul>
+  </section>
+  </div></div>
+  <div class="card"><div class="body">
+  <h3>Technical Skills Applied</h3>
+  <ul class="list">
+    <li>Power electronics (MPPT, boost converters, voltage regulation)</li>
+    <li>Battery management systems (BMS) and charging topologies</li>
+    <li>Solar energy harvesting and maximum power point tracking</li>
+    <li>Electronic Speed Controllers (ESCs) and motor control</li>
+    <li>Microcontroller integration (ESP32, telemetry)</li>
+    <li>Systems integration and power distribution</li>
+    <li>Autonomous robotics and control systems</li>
+    <li>Computer vision and machine learning integration</li>
+  </ul>
+  </div></div>
+</section>
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>
