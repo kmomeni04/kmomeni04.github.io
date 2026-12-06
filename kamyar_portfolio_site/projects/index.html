@@ -1,109 +1,131 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Projects â€” Kamyar Momeni</title>
-  <link rel="stylesheet" href="../assets/style.css"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Projects — Kamyar Momeni</title>
+<meta name="description" content="Engineering portfolio of Kamyar Momeni: robot learning, robotics, embedded systems and power electronics."/>
+<link rel="stylesheet" href="../assets/style.css"/>
 </head>
 <body>
 <div class="sticky">
   <div class="container nav">
-    <div class="brand">KAMYAR</div>
+    <a class="brand" href="../index.html">KAMYAR</a>
     <div class="navlinks">
       <a href="../index.html">Home</a>
-      <a href="index.html">Projects</a>
+      <a href="../projects/index.html">Projects</a>
       <a href="../resume.html">Resume</a>
     </div>
   </div>
 </div>
 <div class="container">
 
-  <section class="hero" style="min-height:40vh;">
-    <div class="wrap container">
-      <div style="max-width:760px;">
-        <div class="kicker">Engineering Portfolio</div>
-        <h1>Projects</h1>
-        <p>Clean case studies with architecture diagrams, implementation details, and measurable results.</p>
-        <a class="cta" href="../resume.html">Resume</a>
-        <a class="cta secondary" href="../index.html#explore-projects">Back to Home</a>
-      </div>
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:760px;">
+      <div class="kicker">Engineering Portfolio</div>
+      <h1>Projects</h1>
+      <p>Case studies with architecture, implementation details and measured results. Newest first.</p>
+      <a class="cta" href="../resume.html">Resume</a>
+      <a class="cta secondary" href="../index.html">Back to Home</a>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <h2>All Case Studies</h2>
-    <div class="grid cols-3">
-      <a href="macro-rl-investment-engine.html" class="card">
-        <img src="../assets/images/trading-thumb.svg" alt="Macro RL Investment Engine thumbnail"/>
-        <div class="body">
-          <div class="meta"><span class="badge">Python Â· ML Â· RL</span></div>
-          <h3>Macro RL Investment Engine</h3>
-          <p>Monthly equity research engine with HGB candidate selection, finance factor scores, validation reports, and RL allocation.</p>
-        </div>
-      </a>
-
-
-      <a href="enph353-robotics.html" class="card">
-        <img src="../assets/images/enph353/Screenshot 2025-09-09 224355.jpeg" alt="ENPH353 robot highlight"/>
-        <div class="body">
-          <div class="meta"><span class="badge">Computer Vision Â· ROS</span></div>
-          <h3>ENPH353 Autonomous Agent</h3>
-          <p>Lane following, dynamic zone transitions, tunnel alignment, and clue-plate CNN. ROS nodes bridge camera topics to velocity commands with a real-time GUI for debugging.</p>
-        </div>
-      </a>
-
-        <a href ="BLDC Motor_Controller.html" class="card">
-        <img src="../assets/images/BLD-Motor/image.png" alt="BLDC Motor Controller thumbnail"/>
-        <div class="body">
-          <div class="meta"><span class="badge">Embedded Systems Â· C</span></div>
-          <h3>BLDC Motor Controller</h3>
-          <p>Implemented Field-Oriented Control (FOC) for BLDC motors on STM32 microcontrollers using C. Features include PWM generation, Clarke and Park transforms, and PID speed control.</p>
-        </div>  
-      </a>
-        <a href="projects/stm32-board.html" class="card">
-        <img src="../assets/images/STM32/Screenshot 2026-01-18 200716.png" alt="STM32 Sensor Fusion Board thumbnail"/>
+<section class="section">
+  <h2>All Case Studies</h2>
+  <div class="grid cols-3">
+    <a href="so101-sim-to-real.html" class="card">
+      <img src="../assets/images/so101/thumb.jpg" alt="SO-101 robot arm beside a red cube and grey bin" loading="lazy"/>
       <div class="body">
-        <div class="meta"><span class="badge">PCB Design Â· Embedded Systems</span></div>
+        <div class="meta"><span class="badge new">New</span><span class="badge">Robot Learning · RL · MuJoCo</span></div>
+        <h3>SO-101 Sim-to-Real Pick-and-Place</h3>
+        <p>Camera-driven policy trained with behavior cloning and PPO in MuJoCo, then moved to the real arm. Solved control latency and camera mismatch to raise sim success from 12% to 96.5%.</p>
+      </div>
+    </a>
+    <a href="qarm-visual-servoing.html" class="card">
+      <img src="../assets/images/qarm/arm-run.jpg" alt="Quanser QArm reaching for a red cube" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge new">New</span><span class="badge">ROS 2 · Computer Vision · Kinematics</span></div>
+        <h3>QArm Visual Servoing (PBVS &amp; IBVS)</h3>
+        <p>Vision-guided pick-and-place on a real Quanser QArm with a wrist RealSense camera: hand-eye calibration, two visual-servoing controllers, and hardware bring-up.</p>
+      </div>
+    </a>
+    <a href="elec402-dot-product-engine.html" class="card">
+      <img src="../assets/images/elec402/thumb.jpg" alt="Routed chip layout of the dot-product engine" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge new">New</span><span class="badge">Digital IC · RTL to Layout</span></div>
+        <h3>Dot-Product Engine, RTL to Layout</h3>
+        <p>Pipelined 4-lane signed multiply-accumulate with ReLU in SystemVerilog, synthesized and placed and routed at 500&nbsp;MHz in 45&nbsp;nm with clean DRC and positive post-layout slack.</p>
+      </div>
+    </a>
+    <a href="autonomous-catamaran.html" class="card">
+      <img src="../assets/images/Capstone/Screenshot 2026-01-18 223657.png" alt="Twin-hull model catamaran" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge wip">In progress</span><span class="badge">Capstone · Hardware · RL</span></div>
+        <h3>Underactuated Autonomous Catamaran</h3>
+        <p>Twin-motor boat steered only by differential thrust, controlled by an RL policy trained in Gazebo. I lead the electronics, motor selection and hull redesign.</p>
+      </div>
+    </a>
+    <a href="macro-rl-investment-engine.html" class="card">
+      <img src="../assets/images/trading-thumb.svg" alt="Macro RL Investment Engine" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge">Python · ML · RL</span></div>
+        <h3>Macro RL Investment Engine</h3>
+        <p>Monthly equity research engine: HGB candidate selection, factor scores, walk-forward validation and RL portfolio allocation.</p>
+      </div>
+    </a>
+    <a href="stm32-board.html" class="card">
+      <img src="../assets/images/STM32/Screenshot 2026-01-18 200716.png" alt="STM32 sensor fusion board layout" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge">PCB Design · Embedded</span></div>
         <h3>STM32 Sensor Fusion Board</h3>
-        <p>High-density mixed-signal PCB with integrated IMU, barometer, and SD card storage for multi-sensor data acquisition.</p>
+        <p>High-density mixed-signal PCB with IMU, barometer and SD card storage for multi-sensor data acquisition.</p>
       </div>
     </a>
-    <a href="projects/autonomous-catamaran.html" class="card">
-      <img src="../assets/images/Capstone/Screenshot 2026-01-18 223657.png" alt="Autonomous Catamaran thumbnail"/>
+    <a href="enph353-robotics.html" class="card">
+      <img src="../assets/images/enph353/Screenshot 2025-09-09 224355.jpeg" alt="ENPH 353 robot in simulation" loading="lazy"/>
       <div class="body">
-        <div class="meta"><span class="badge">Power Electronics Â· Robotics</span></div>
-        <h3>Energy-Autonomous Catamaran</h3>
-        <p>Solar-powered autonomous vessel with MPPT energy harvesting, dual propulsion ESCs, and RL-based autonomous docking.</p>
+        <div class="meta"><span class="badge">Computer Vision · ROS</span></div>
+        <h3>ENPH 353 Autonomous Agent</h3>
+        <p>Lane following, zone transitions, tunnel alignment and a clue-plate CNN, with ROS nodes bridging camera topics to velocity commands.</p>
       </div>
     </a>
-      <a href="enph253-robot.html" class="card">
-        <img src="../assets/images/enph253/robot_topview2.jpeg" alt="ENPH253 line-following robot"/>
-        <div class="body">
-          <div class="meta"><span class="badge">Controls</span></div>
-          <h3>ENPH253 â€” Task Robot</h3>
-          <p>PID line following with mecanum drive, optical odometry, suction pick-and-place, and a parallel stacking mechanism that plates two burgers at once.</p>
-        </div>
-      </a>
+    <a href="bldc-motor-controller.html" class="card">
+      <img src="../assets/images/BLD-Motor/image.png" alt="BLDC motor controller" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge">Embedded Systems · C</span></div>
+        <h3>BLDC Motor Controller</h3>
+        <p>Field-oriented control for BLDC motors on STM32: PWM generation, Clarke and Park transforms, and PID speed control.</p>
+      </div>
+    </a>
+    <a href="enph253-robot.html" class="card">
+      <img src="../assets/images/enph253/robot_topview2.jpeg" alt="ENPH 253 robot, top view" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge">Controls · Mechatronics</span></div>
+        <h3>ENPH 253 Task Robot</h3>
+        <p>Mecanum-drive robot with PID line following, optical odometry, suction pick-and-place and a mechanism that plates two burgers at once.</p>
+      </div>
+    </a>
+    <a href="ubc-solar-battery.html" class="card">
+      <img src="../assets/images/designteam/Screenshot 2025-09-09 232422.jpeg" alt="UBC Solar battery pack CAD" loading="lazy"/>
+      <div class="body">
+        <div class="meta"><span class="badge">Mechanical Design · Battery Systems</span></div>
+        <h3>UBC Solar Battery Pack</h3>
+        <p>Battery enclosure with thermal management for UBC Solar's racing vehicle, balancing safety against weight.</p>
+      </div>
+    </a>
+    <a href="lab3-fpga-clock.html" class="card">
+      <div class="body">
+        <div class="meta"><span class="badge">FPGA · VHDL</span></div>
+        <h3>FPGA Digital Clock &amp; Alarm</h3>
+        <p>Modular digital clock and alarm system in VHDL, running on FPGA hardware.</p>
+      </div>
+    </a>
+  </div>
+</section>
 
-      <a href="ubc-solar-battery.html" class="card">
-        <img src="../assets/images/designteam/Screenshot 2025-09-09 232422.jpeg" alt="UBC Solar Battery Pack thumbnail"/>
-        <div class="body">
-          <div class="meta"><span class="badge">Mechanical Design Â· Battery Systems</span></div>
-          <h3>UBC Solar Battery Pack</h3>
-          <p>Designed and fabricated custom battery enclosure systems with optimized thermal management for UBC's solar-powered racing vehicle. Implemented safety systems while minimizing weight.</p>
-        </div>
-      </a>
-
-
-
-    </div>
-  </section>
-
-  <div class="footer">Â© 2025 Kamyar Momeni Â· All projects are academic or personal unless noted.</div>
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
 </div>
 </body>
 </html>
-
-
-

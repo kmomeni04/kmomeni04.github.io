@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dot-Product Engine, RTL to Layout (ELEC 402) — Kamyar Momeni</title>
+<meta name="description" content="A pipelined 4-lane signed dot-product engine with ReLU, taken from SystemVerilog RTL through synthesis and place and route at 500 MHz in 45 nm."/>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <a class="brand" href="../index.html">KAMYAR</a>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:800px;">
+      <div class="kicker">Digital IC Design · ELEC 402 · Dec 2026</div>
+      <h1>Dot-Product Engine with ReLU, from RTL to Layout</h1>
+      <p>A pipelined neural-network building block: four signed 16-bit multipliers, an adder tree and ReLU. Taken from SystemVerilog through synthesis and place and route at 500&nbsp;MHz in 45&nbsp;nm.</p>
+      <a class="cta" href="index.html">All Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">500 MHz</div><div class="lbl">Timing closed after layout: +51&nbsp;ps setup, +53&nbsp;ps hold slack</div></div>
+    <div class="stat"><div class="num">22,124 µm²</div><div class="lbl">Cell area after place and route; die 201&nbsp;×&nbsp;201&nbsp;µm</div></div>
+    <div class="stat"><div class="num">1.46 mW</div><div class="lbl">Power from simulation switching activity (VCD-based)</div></div>
+    <div class="stat"><div class="num">0 errors</div><div class="lbl">2,126 results checked in RTL; DRC, connectivity and antenna clean</div></div>
+  </div>
+  <div class="card"><div class="body">
+    <p class="lede">Neural-network layers are mostly matrix multiplication, and each element of a matrix product is a dot product. This engine computes one 4-element dot product per clock cycle:</p>
+    <p><code>y = a0·b0 + a1·b1 + a2·b2 + a3·b3</code>, clamped to 0 by ReLU when that beat's <code>relu</code> bit is set and the sum is negative.</p>
+    <p>Results fill a 64-entry memory, then drain back out in order over a ready/enable handshake. Either side can pause at any time. I designed the RTL, wrote the synthesis and place-and-route scripts, and built the self-checking testbenches. This was an individual project.</p>
+    <div class="tags">
+      <span class="badge">SystemVerilog</span><span class="badge">Cadence Genus</span><span class="badge">Cadence Innovus</span><span class="badge">QuestaSim</span><span class="badge">GPDK 45&nbsp;nm</span><span class="badge">Tcl</span><span class="badge">Static timing analysis</span>
+    </div>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>The layout</h2>
+  <div class="grid cols-2">
+    <figure>
+      <img src="../assets/images/elec402/layout-final.jpg" alt="Final routed layout of the chip in Cadence Innovus, with power ring, stripes and pins on the left and right edges" loading="lazy"/>
+      <figcaption>Final routed and filled layout in Innovus. A VDD/VSS ring on Metal7/8, four pairs of Metal8 stripes, and all pins on Metal3 along the left and right edges.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/images/elec402/clock-tree.jpg" alt="Clock Tree Debugger view of buffer levels next to the highlighted clock tree in the layout" loading="lazy"/>
+      <figcaption>Clock tree after CTS. Buffer levels fan out to every flip-flop (red) with a maximum fan-out of 4; skew is 55&nbsp;ps in the slow corner.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Microarchitecture</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>A 6-stage pipeline</h3>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Stage</th><th>Work</th></tr></thead>
+          <tbody>
+            <tr><td>S0</td><td>Register the operands, <code>relu</code> and valid bit (no logic before the first flop)</td></tr>
+            <tr><td>S1</td><td>Eight 8×4 unsigned multiplies per lane, plus the sign-correction term</td></tr>
+            <tr><td>S2</td><td>Combine into four 8×8 partial products</td></tr>
+            <tr><td>S3</td><td>Assemble the signed 32-bit product</td></tr>
+            <tr><td>S4</td><td>Pair sums <code>p0+p1</code>, <code>p2+p3</code> (33 bits)</td></tr>
+            <tr><td>S5</td><td>Final 34-bit add, then ReLU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>My first synthesis run did the 8×8 multiplies in a single stage and met 2&nbsp;ns by only 9&nbsp;ps, with no margin for layout. Splitting that stage in two raised the post-synthesis slack to 175&nbsp;ps.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Design decisions</h3>
+      <ul class="list">
+        <li><strong>A hand-built signed multiplier.</strong> Each operand is split into bytes and multiplied as unsigned numbers, then corrected with <code>−2¹⁶·(a15·ub + b15·ua)</code>. This exposes register boundaries inside the multiply.</li>
+        <li><strong>Why 34 bits.</strong> The largest sum, four × (−32768)², is exactly 2³². That value overflows 33 signed bits and would wrap negative, and ReLU would then zero it. The testbench checks this exact case.</li>
+        <li><strong>ReLU only on the final sum.</strong> A partial sum can be negative while the total is positive, so clamping early gives wrong answers. The <code>relu</code> bit travels down the pipeline with its own beat.</li>
+        <li><strong>Count beats at the input.</strong> <code>RDY_mac</code> drops on the 64th accepted beat, not the 64th write, so the up to six results still in the pipeline always have a memory slot.</li>
+        <li><strong>Operand registers only load on a beat.</strong> The multipliers don't toggle while the fill is paused, which saves power.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Physical design flow</h2>
+  <div class="card"><div class="body">
+    <p>I scripted the whole flow in Tcl, saving a checkpoint after each stage so that any single stage can be rerun on its own:</p>
+    <p><code>import → floorplan → power → pins → place → CTS → route → fill → verify → finish</code></p>
+  </div></div>
+  <div class="grid cols-3">
+    <div class="card"><div class="body">
+      <h3>Constraints</h3>
+      <p>Synthesized at 1.8&nbsp;ns for a 10% margin, then reported at 2.0&nbsp;ns. ¼-period input and output delays, a flip-flop driver model, a 4-gate output load, and a max fan-out of 4 on inputs.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Floorplan and CTS</h3>
+      <p>60% starting utilization, leaving room for a fan-out-4 clock tree and hold buffers (64.6% final). <code>clk</code> sits mid-edge to balance the tree. Clock latency is 0.41–0.47&nbsp;ns.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Multi-corner timing</h3>
+      <p>Setup is checked on the slow library and hold on the fast library. Placement met setup with 0 violating paths, CTS gave +43&nbsp;ps, and routing with crosstalk-aware optimization gave +51&nbsp;ps setup and +53&nbsp;ps hold.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Bugs found and fixed</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Reset release violated setup after layout</h3>
+      <p>The post-layout simulation flagged a <code>$setup</code> violation on the beat counter. The <code>RST_N</code> pin arrives a quarter-cycle late and was driving every flop through a deep buffer tree.</p>
+      <p>I added a registered copy of reset for the datapath, so the pin only reaches a few control flops. Loading a beat takes priority over that late reset, so a beat arriving on the first edge after reset isn't lost.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Output load 1000× too small</h3>
+      <p>The synthesis script divided the library capacitance by 1000, assuming femtofarads, but the library is in picofarads. Every output was constrained with zero load. After fixing the units, I re-ran the whole design through synthesis and place and route.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Illegal buffer placement</h3>
+      <p>35 <code>BUFX2</code> cells landed on rows of the wrong site type, because this kit's LEF assigns them to a site the floorplan doesn't have. I excluded the cell in both synthesis and place and route, and the final run is free of those warnings.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Missing verification output</h3>
+      <p>The filler checker prints its gap count only to the console, not to its report file. The flow now captures that line and appends it, so the report shows "0 gaps found".</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Verification</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Self-checking testbenches</h3>
+      <p>Each test runs a full 8×8 = (8×4)·(4×8) matrix multiply. A scoreboard compares every memory write and every value read back against a 64-bit reference model.</p>
+      <ul class="list">
+        <li><strong>RTL:</strong> 32 multiplies with 2,126 results checked and 0 errors. They cover random operands, every ReLU mode, heavy pauses on both sides, enables held past full or empty, signed extremes, and reset mid-fill and mid-drain.</li>
+        <li><strong>Gate level:</strong> 16 multiplies on the synthesized netlist and again on the post-layout netlist with SDF delays at 500&nbsp;MHz. Both pass with 0 errors.</li>
+        <li><strong>Protocol checks every cycle:</strong> no simultaneous read and write, correct ready signals, in-order addresses, read data valid exactly one cycle after each read, and no X on any control output.</li>
+      </ul>
+    </div></div>
+    <figure>
+      <img src="../assets/images/elec402/waveform-postlayout.jpg" alt="Post-layout simulation waveform showing the first fill of 64 results and the drain" loading="lazy"/>
+      <figcaption>Post-layout simulation of the first fill and drain. It matches the RTL simulation cycle for cycle; only the delays differ.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>

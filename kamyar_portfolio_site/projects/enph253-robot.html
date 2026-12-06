@@ -9,7 +9,7 @@
 <body>
 <div class="sticky">
   <div class="container nav">
-    <div class="brand">KAMYAR</div>
+    <a class="brand" href="../index.html">KAMYAR</a>
     <div class="navlinks">
       <a href="../index.html">Home</a>
       <a href="../projects/index.html">Projects</a>
@@ -21,16 +21,38 @@
 <section class="hero" style="min-height:40vh;">
   <div class="wrap container">
     <div style="max-width:760px;">
-      <div class="kicker">Engineering Portfolio</div>
-      <h1>Explore the work behind the builds.</h1>
-      <p>Deep dives with architecture diagrams, test results, and measurable outcomes.</p>
-      <a class="cta" href="../projects/index.html">Explore Projects</a>
+      <div class="kicker">Controls · Mechatronics · ENPH 253</div>
+      <h1>ENPH 253 Line-Following &amp; Task Robot</h1>
+      <p>An autonomous mecanum-drive robot that collects ingredients and assembles burgers, with PID line following, optical odometry and suction pick-and-place.</p>
+      <a class="cta" href="index.html">All Projects</a>
       <a class="cta secondary" href="../resume.html">Resume</a>
     </div>
   </div>
 </section>
 
-
+<section class="section">
+  <h2>Summary</h2>
+  <div class="card"><div class="body">
+    <p><strong>Role:</strong> Controls, embedded firmware, sensor integration • <strong>Stack:</strong> C/C++, PID control, CAD/3D print, motor drivers.</p>
+    <p><strong>Outcome:</strong> Stable PID tracking and reliable actuation with end-stop homing.</p>
+  </div></div>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Architecture</h3>
+      <ul class="list">
+        <li>IR reflectance array for line; ToF/ultrasonic for obstacle distance.</li>
+        <li>PID on line deviation; state machine for intersections & tasks.</li>
+        <li>Motor drivers with flyback; regulated rails; twisted-pair wiring.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Gallery</h3>
+      <div class="grid cols-2">
+        <img src="../assets/images/enph253/robot_topview1.jpeg" alt="robot_topview1.jpeg"/><img src="../assets/images/enph253/robot_topview2.jpeg" alt="robot_topview2.jpeg"/><img src="../assets/images/enph253/robot_sideview.jpeg" alt="robot_sideview.jpeg"/><img src="../assets/images/enph253/robot_mechanism.jpeg" alt="robot_mechanism.jpeg"/>
+      </div>
+    </div></div>
+  </div>
+</section>
 
 <section class="section">
   <h2>What this robot does</h2>
@@ -140,30 +162,7 @@
     </ul>
   </div></div>
 </section>
-<section class="section">
-  <h2>ENPH253 — Autonomous Line-Following & Task Robot</h2>
-  <div class="card"><div class="body">
-    <p><strong>Role:</strong> Controls, embedded firmware, sensor integration • <strong>Stack:</strong> C/C++, PID control, CAD/3D print, motor drivers.</p>
-    <p><strong>Outcome:</strong> Stable PID tracking and reliable actuation with end-stop homing.</p>
-  </div></div>
-  <div class="grid cols-2">
-    <div class="card"><div class="body">
-      <h3>Architecture</h3>
-      <ul class="list">
-        <li>IR reflectance array for line; ToF/ultrasonic for obstacle distance.</li>
-        <li>PID on line deviation; state machine for intersections & tasks.</li>
-        <li>Motor drivers with flyback; regulated rails; twisted-pair wiring.</li>
-      </ul>
-    </div></div>
-    <div class="card"><div class="body">
-      <h3>Gallery</h3>
-      <div class="grid cols-2">
-        <img src="../assets/images/enph253/robot_topview1.jpeg" alt="robot_topview1.jpeg"/><img src="../assets/images/enph253/robot_topview2.jpeg" alt="robot_topview2.jpeg"/><img src="../assets/images/enph253/robot_sideview.jpeg" alt="robot_sideview.jpeg"/><img src="../assets/images/enph253/robot_mechanism.jpeg" alt="robot_mechanism.jpeg"/>
-      </div>
-    </div></div>
-  </div>
-</section>
-<div class="footer">© 2025 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
 </div>
 </body>
 </html>

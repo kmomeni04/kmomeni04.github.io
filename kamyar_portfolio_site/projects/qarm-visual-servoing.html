@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>QArm Visual Servoing (PBVS &amp; IBVS) — Kamyar Momeni</title>
+<meta name="description" content="Vision-guided pick-and-place on the Quanser QArm with a wrist-mounted RealSense D415: position-based and image-based visual servoing on ROS 2."/>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <a class="brand" href="../index.html">KAMYAR</a>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:800px;">
+      <div class="kicker">Robotics · ELEC 442 · Dec 2026</div>
+      <h1>Vision-Guided Pick-and-Place on the Quanser QArm</h1>
+      <p>Position-based and image-based visual servoing with a wrist-mounted depth camera, running on ROS&nbsp;2 against the real arm.</p>
+      <a class="cta" href="index.html">All Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">2</div><div class="lbl">Controllers on real hardware: PBVS and IBVS</div></div>
+    <div class="stat"><div class="num">0.34–0.58 m</div><div class="lbl">Cube distances picked, on the table and on a 9&nbsp;cm box</div></div>
+    <div class="stat"><div class="num">4.9 mm</div><div class="lbl">RMS residual of the eye-in-hand calibration</div></div>
+    <div class="stat"><div class="num">~1 px</div><div class="lbl">Final IBVS image error after ~7&nbsp;s, no overshoot</div></div>
+  </div>
+  <div class="card"><div class="body">
+    <p class="lede">The goal was to find a coloured cube with a camera on the arm's wrist, pick it up, carry it to a drop point and return home. We built two controllers and ran both on the physical QArm:</p>
+    <ul class="list">
+      <li><strong>Position-based visual servoing (PBVS):</strong> measure the cube's 3D position, transform it into the robot's base frame, and step the gripper there in straight Cartesian lines.</li>
+      <li><strong>Image-based visual servoing (IBVS):</strong> drive the joints directly from the error between where the cube appears in the image and where it should appear, through the image Jacobian.</li>
+    </ul>
+    <p><strong>Team of 2.</strong> Hardware bring-up, calibration, both controllers and real-arm tuning.</p>
+    <div class="tags">
+      <span class="badge">ROS 2 Humble</span><span class="badge">Python</span><span class="badge">OpenCV</span><span class="badge">Intel RealSense D415</span><span class="badge">Docker / WSL2</span><span class="badge">Kinematics</span>
+    </div>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>On the real arm</h2>
+  <div class="grid cols-2">
+    <figure>
+      <img src="../assets/images/qarm/arm-run.jpg" alt="Quanser QArm reaching toward a red cube on a lab bench" loading="lazy"/>
+      <figcaption>An IBVS run: the arm tracks the red cube before grasping it.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/images/qarm/wrist-ibvs.jpg" alt="Wrist camera view with the detected cube and the SURVEY and GRAB goal markers" loading="lazy"/>
+      <figcaption>Wrist camera during IBVS. The pixel error between the cube (green) and the goal (cyan) drives the motion.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <h2>System architecture</h2>
+  <div class="grid cols-2">
+    <figure>
+      <img src="../assets/images/qarm/architecture.jpg" alt="Architecture diagram: RealSense and QArm connected to a Windows host, with ROS 2 nodes in a Docker container" loading="lazy"/>
+      <figcaption>The arm driver runs on Windows; the camera and all ROS&nbsp;2 nodes run in a Linux container.</figcaption>
+    </figure>
+    <div class="card"><div class="body">
+      <ul class="list">
+        <li><strong>Arm:</strong> the Quanser driver only runs on Windows, so a small TCP server wraps it at 50&nbsp;Hz. A ROS&nbsp;2 node in the container bridges that socket to topics.</li>
+        <li><strong>Camera:</strong> the D415 is passed into WSL2 over USB/IP, and the standard <code>realsense2_camera</code> driver runs in the container (640×480 colour plus aligned depth).</li>
+        <li><strong>Nodes:</strong> each controller has an image-processing node (HSV threshold → largest contour → centroid → depth) and a state machine that commands the arm.</li>
+        <li><strong>Recovery:</strong> a watchdog restarts the camera node if frames stop for 5&nbsp;s. A start-up script makes sure only one arm server holds the robot.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Shared geometry</h2>
+  <div class="grid cols-3">
+    <div class="card"><div class="body">
+      <h3>Hand-eye calibration</h3>
+      <p>We solved the camera-to-gripper transform with <code>cv2.calibrateHandEye</code> (Daniilidis method) from ChArUco board poses at 9 arm poses. The RMS residual was 4.9&nbsp;mm, close to the handout's ideal 90° rotation.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Camera to base frame</h3>
+      <p>The camera is fixed to link 3, so it doesn't turn with the wrist. We derived <code>⁰T_cam = ⁰T₄(φ)·Rz(−φ₄)·X</code>, which also corrected a sign error in the handout.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Deprojection bug</h3>
+      <p>In ROS&nbsp;2 Humble, <code>projectPixelTo3dRay</code> returns a <em>unit</em> vector. Scaling it by depth directly puts edge targets too close, so we rescale the ray to z&nbsp;=&nbsp;1 first.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>The two controllers</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>PBVS</h3>
+      <ul class="list">
+        <li>Each detection is transformed into the base frame with the latest joint readings and pushed into a 10-sample median buffer. A watchdog clears the buffer if the target disappears, so the arm never chases stale data.</li>
+        <li>A state machine (PRONE → SURVEY → GRAB → DROP) steps the tip 2&nbsp;mm per tick toward the target. At 0.35&nbsp;m it locks a grasp point and finishes the approach blind.</li>
+        <li>We redesigned the observation pose, because the template's pose could only see the table beyond 0.67&nbsp;m.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>IBVS</h3>
+      <ul class="list">
+        <li>Features <code>s = [x, y, Z]</code> (normalized centroid plus depth) and a 3×3 task Jacobian built from the base, shoulder and elbow axes in the camera frame. The update is <code>Δφ = −λ J⁺(s − s*)/f</code> at 30&nbsp;Hz.</li>
+        <li>The camera sits ~4&nbsp;cm off the jaw axis, so centring the cube would miss. We computed the goal features from the hand-eye transform so that converging in the image lines the jaws up with the cube.</li>
+        <li>Below 0.40&nbsp;m the D415 loses depth, so depth is estimated from the blob area. The last few centimetres are blind, because the gripper hides the cube from the camera.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Making it work on hardware</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Bring-up issues we debugged</h3>
+      <ul class="list">
+        <li>The camera dropped off the bus on a USB 2 link; a USB 3 port gave four clean starts out of four.</li>
+        <li>The arm driver timed out when the arm and camera shared a USB controller. Splitting them across controllers fixed it.</li>
+        <li>Stale arm servers left on the port made the arm ignore commands; a restart script now clears them.</li>
+        <li>Start-up commands were lost before the bridge connected, so they are re-sent once the first joint reading arrives.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Fixes to the course template</h3>
+      <ul class="list">
+        <li>The arm now holds still when the target is lost. The template kept applying the last error, which drives the arm off in one direction.</li>
+        <li>The velocity limit scales the whole joint step instead of clipping joints separately, which had changed the direction of motion.</li>
+        <li>The arm waits for the joints to settle before closing the gripper. Closing early grabbed too high.</li>
+        <li>Removed divide-by-zero cases, and lowered the minimum blob area so a 3&nbsp;cm cube is detected at range.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>PBVS vs IBVS on this setup</h2>
+  <div class="card"><div class="body table-wrap">
+    <table class="data">
+      <thead><tr><th></th><th>PBVS</th><th>IBVS</th></tr></thead>
+      <tbody>
+        <tr><td>End-effector path</td><td>Straight Cartesian line to the target</td><td>Curved path; the image error shrinks steadily</td></tr>
+        <tr><td>Hand-eye calibration error</td><td>Goes straight into the grasp position</td><td>Approach is insensitive to it; goals and the blind grasp still depend on it</td></tr>
+        <tr><td>Moving target</td><td>Re-estimated during SURVEY, then locked</td><td>Tracked continuously during SURVEY</td></tr>
+        <tr><td>Final tuning</td><td>Reach 8.5&nbsp;cm, +3&nbsp;cm height beyond 0.40&nbsp;m</td><td>Reach 7.5&nbsp;cm, −0.7&nbsp;cm height at all reaches</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="card"><div class="body">
+    <h3>Limitations</h3>
+    <p>The grasp offsets are empirical and differ between the two controllers, which points to pose-dependent sag and hand-eye error. A better sag model or a hand-eye calibration with more poses should shrink them. Single-colour HSV detection can also lock onto other red objects in view.</p>
+  </div></div>
+</section>
+
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>

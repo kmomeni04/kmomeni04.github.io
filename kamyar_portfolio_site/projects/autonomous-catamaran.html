@@ -9,10 +9,10 @@
 <body>
 <div class="sticky">
   <div class="container nav">
-    <div class="brand">KAMYAR</div>
+    <a class="brand" href="../index.html">KAMYAR</a>
     <div class="navlinks">
       <a href="../index.html">Home</a>
-      <a href="../projects/index.html">Projects</a>
+      <a href="index.html">Projects</a>
       <a href="../resume.html">Resume</a>
     </div>
   </div>
@@ -21,9 +21,9 @@
 <section class="hero" style="min-height:40vh;">
   <div class="wrap container">
     <div style="max-width:760px;">
-      <div class="kicker">Robotics & Power Electronics</div>
+      <div class="kicker">Capstone · In progress (Sept 2026 – Apr 2027)</div>
       <h1>Energy-Autonomous Underactuated Catamaran</h1>
-      <p>Solar-powered autonomous vessel with MPPT energy harvesting, dual propulsion ESCs, and RL-based autonomous docking via computer vision.</p>
+      <p>A small twin-motor boat steered only by differential thrust, controlled by a reinforcement-learning policy trained in simulation and tracked by an overhead camera. I lead the electrical and hardware side.</p>
       <a class="cta" href="../projects/index.html">All Projects</a>
       <a class="cta secondary" href="../resume.html">Resume</a>
     </div>
@@ -32,10 +32,40 @@
 
 
 <section class="section">
-  <h2>Energy-Autonomous Underactuated Catamaran</h2>
+  <h2>Current status <span class="badge wip">Dec 2026</span></h2>
+  <div class="stats">
+    <div class="stat"><div class="num">20/20</div><div class="lbl">Sim episodes holding position for 2&nbsp;s (18/20 for 5&nbsp;s), PPO position-hold policy</div></div>
+    <div class="stat"><div class="num">99.8%</div><div class="lbl">Sim goals reached with heading hold, 4.7° final heading error</div></div>
+    <div class="stat"><div class="num">~12×</div><div class="lbl">Faster training with 16 parallel pools in one Gazebo world</div></div>
+    <div class="stat"><div class="num">Nov 24</div><div class="lbl">First real tank test: the boat holds position but spins in place</div></div>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>My hardware work this term</h3>
+      <ul class="list">
+        <li><strong>Motor bench tests:</strong> with the original brushed motors, the motor only starts at command 30/255 at ~4.9&nbsp;V and current changes only every 4 counts. Raising the supply to 8.3&nbsp;V lowered the start to 21 and the step to 2 counts, but the minimum running speed was still ~30% of top speed, which is too fast for slow, steady driving.</li>
+        <li><strong>Gearmotor selection:</strong> Solarbotics 90–140&nbsp;rpm gearmotors were too slow to move the boat. I specified Pololu 6&nbsp;V 5:1 N20 motors (~6,000&nbsp;rpm), with 10:1 as the fallback.</li>
+        <li><strong>Proto board v2:</strong> ESCs wired straight to the 8.4&nbsp;V pack, with a buck converter feeding only the ESP32.</li>
+        <li><strong>Hull redesign:</strong> new motor mounts in CAD. Estimated mass rises from 415&nbsp;g to 615&nbsp;g against ~950&nbsp;g of buoyancy (~1.5× margin).</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Roadmap</h3>
+      <ul class="list">
+        <li><strong>Dec – Jan:</strong> install the new motors, water test, and measure thrust on a scale. Model the thrust curve, ESC deadband and 7.5&nbsp;Hz command rate in sim, then retrain.</li>
+        <li><strong>Jan:</strong> 20-run real evaluation of the position-hold policy on the new boat; set up a larger tank with docks.</li>
+        <li><strong>Feb – Mar:</strong> docking at a target, then multiple boats and boat-pushing; feature freeze on Mar 20.</li>
+        <li><strong>Apr:</strong> final report, presentation and live demo.</li>
+      </ul>
+      <p>The team of three splits the work: I lead the boat hardware and electronics, and my teammates lead RL training and parallel simulation.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Original design</h2>
   <div class="card"><div class="body">
   <section>
-    <h1>Solar-Powered Autonomous Catamaran System</h1>
     <h2>Project Overview</h2>
     <p>
       Designed and instrumented an autonomous, underactuated catamaran capable of long-duration energy-autonomous navigation. The core objective was to achieve energy autonomy through a hybrid solar-battery power system with Maximum Power Point Tracking (MPPT), enabling the vessel to dock and recharge autonomously using computer vision guidance integrated with a Reinforcement Learning (RL) agent.
@@ -87,18 +117,16 @@
       <li><strong>Energy Autonomy:</strong> Balanced solar harvesting capacity with battery storage to enable continuous operation without external recharging</li>
       <li><strong>Voltage Stability:</strong> Designed boost converter stage to maintain stable motor voltage despite battery voltage variations from discharge cycles</li>
       <li><strong>Underactuated Control:</strong> Dual propulsion motors with independent ESC control enables differential thrust steering without a rudder (underactuated design)</li>
-      <li><strong>Autonomous Docking:</strong> Integrated ESP32-based computer vision system with external RL agent for autonomous dock guidance and charging</li>
+      <li><strong>Autonomous Docking (planned):</strong> Camera-tracked boat pose feeds an external RL agent that commands the ESP32 for dock guidance and charging</li>
     </ul>
     
-    <h2>Results & Outcomes</h2>
+    <h2>Planned Outcomes</h2>
     <ul>
-      <li>Fully functional autonomous catamaran demonstrating energy-autonomous operation over extended missions</li>
-      <li>MPPT-optimized solar harvesting extending mission duration and reducing battery dependency</li>
-      <li>Robust power management system with configurable charging and protection profiles</li>
-      <li>Successful integration of RL-based autonomous docking with computer vision guidance</li>
-      <li>Dual-ESP32 wireless telemetry system enabling real-time monitoring and command from external RL agent</li>
+      <li>Energy-autonomous operation from the solar-battery power system</li>
+      <li>RL-based position hold, then docking at a target, guided by the overhead camera</li>
+      <li>Real-time telemetry and command between the onboard ESP32 and the external RL agent</li>
     </ul>
-    
+
     <h2>Key Learnings</h2>
     <ul>
       <li>Advanced power electronics design for renewable energy applications</li>

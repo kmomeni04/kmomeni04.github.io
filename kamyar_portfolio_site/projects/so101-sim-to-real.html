@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SO-101 Sim-to-Real Pick-and-Place — Kamyar Momeni</title>
+<meta name="description" content="Vision-based pick-and-place on the SO-101 arm: behavior cloning, PPO fine-tuning with domain randomization in MuJoCo, and sim-to-real transfer."/>
+<link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<div class="sticky">
+  <div class="container nav">
+    <a class="brand" href="../index.html">KAMYAR</a>
+    <div class="navlinks">
+      <a href="../index.html">Home</a>
+      <a href="index.html">Projects</a>
+      <a href="../resume.html">Resume</a>
+    </div>
+  </div>
+</div>
+<div class="container">
+
+<section class="hero" style="min-height:40vh;">
+  <div class="wrap container">
+    <div style="max-width:800px;">
+      <div class="kicker">Robot Learning · EECE 576 · Nov 2026</div>
+      <h1>Sim-to-Real Pick-and-Place on the SO-101</h1>
+      <p>A camera-driven policy for a 6-DoF arm, trained with behavior cloning and PPO in MuJoCo, then moved onto the real robot.</p>
+      <a class="cta" href="index.html">All Projects</a>
+      <a class="cta secondary" href="../resume.html">Resume</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">12% → 96.5%</div><div class="lbl">Sim success, BC policy after PPO fine-tuning</div></div>
+    <div class="stat"><div class="num">0% → 93–98%</div><div class="lbl">Success at the real arm's 3-step control delay, after the action-base fix</div></div>
+    <div class="stat"><div class="num">0.08 → 0.73</div><div class="lbl">Real/sim arm-silhouette IoU after the camera refit</div></div>
+    <div class="stat"><div class="num">23% → 49%</div><div class="lbl">Success under real-arm-like randomization after the v3 fine-tune</div></div>
+  </div>
+  <div class="card"><div class="body">
+    <p class="lede">The task: pick up a 3&nbsp;cm red cube and place it in a bin. The policy sees only two 128×96 RGB images (an overhead camera and a wrist camera) and the arm's six joint readings. It outputs six relative joint actions at 30&nbsp;Hz.</p>
+    <p><strong>My role (team of 3):</strong> I built the behavior-cloning → PPO training pipeline, the domain randomization, the evaluation tooling, and the sim-to-real fixes described below. My teammates built the MuJoCo tabletop scene and demonstration pipeline, and did the camera calibration and real-arm demonstrations.</p>
+    <div class="tags">
+      <span class="badge">Python</span><span class="badge">PyTorch</span><span class="badge">Stable-Baselines3 (PPO)</span><span class="badge">MuJoCo</span><span class="badge">LeRobot</span><span class="badge">OpenCV</span>
+    </div>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>The policy running</h2>
+  <div class="grid cols-2">
+    <figure>
+      <video src="../assets/videos/so101-real-success.mp4" controls muted loop playsinline preload="metadata" poster="../assets/images/so101/real-grasp.jpg"></video>
+      <figcaption>Real arm, Nov 27: a successful pick-and-place, shown as the policy sees it (overhead left, wrist right).</figcaption>
+    </figure>
+    <figure>
+      <video src="../assets/videos/so101-sim-success.mp4" controls muted loop playsinline preload="metadata" poster="../assets/images/so101/sim-rollout.jpg"></video>
+      <figcaption>Simulation: the randomized-training policy running with 3 steps of injected control delay.</figcaption>
+    </figure>
+  </div>
+  <div class="grid cols-2">
+    <figure>
+      <img src="../assets/images/so101/thumb.jpg" alt="SO-101 arm on a white table with an overhead camera stand, a red cube and a grey bin" loading="lazy"/>
+      <figcaption>The physical cell: SO-101 follower, overhead camera stand, wrist camera, red cube and bin.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/images/so101/real-rollout.jpg" alt="Overhead and wrist camera frames showing the cube placed in the bin" loading="lazy"/>
+      <figcaption>Policy inputs at the end of a real run: the cube is in the bin.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Approach</h2>
+  <div class="grid cols-3">
+    <div class="card"><div class="body">
+      <h3>1 · Behavior cloning</h3>
+      <p>Train on teleoperated demonstrations (a real leader arm driving the sim follower). Each camera image goes through a frozen ImageNet ResNet18 and a small trainable head; an MLP turns image features and joint readings into actions.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>2 · PPO fine-tuning</h3>
+      <p>Start PPO from the BC weights, using the same network. A critic-only warm-up, small clipped updates (clip 0.1, target KL 0.02) and demo start poses keep PPO from undoing what BC learned.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>3 · Randomize and evaluate</h3>
+      <p>Compare a nominal policy against one trained with domain randomization, then test robustness one factor at a time and on held-out cube layouts.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Problems I solved</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>Control latency broke every policy</h3>
+      <p>A factor sweep showed the policies held 90–94% success at one step of command delay but fell to 0–1% at two. We measured the real arm's delay at 76–110&nbsp;ms (2.3–3.3 control steps). That is exactly where the policies failed.</p>
+      <p>The cause was the action interface: relative actions were added to <em>stale</em> joint readings. Adding them to the previous command fixed latency but let the gripper command wind up ~18° past the fingers. I wrote a <strong>resync</strong> action base that builds on the last command but snaps to the measured reading when a joint is blocked. It recovered 93–98% success at a 3-step delay <strong>without retraining</strong>, and deployment refuses to load any policy that doesn't use it.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>The sim camera was 7&nbsp;cm off</h3>
+      <p>The first real-arm run stopped about 3&nbsp;cm above the cube. After ruling out joint calibration and lighting, we compared real frames with sim renders at the same joint readings. The sim overhead lens sat about 7&nbsp;cm sideways and 5&nbsp;cm forward of the real one.</p>
+      <p>We refit the camera pose from a side photo and real arm silhouettes. IoU went from <strong>0.08 to 0.73</strong> and held at 0.71–0.72 on held-out sessions. A 500k-step fine-tune in the corrected scene restored validation success from 40/60 to 52/60.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Behavior cloning that actually learns</h3>
+      <ul class="list">
+        <li>Found that SB3 silently re-initialized the pretrained ResNet; I added a guard and a weight check.</li>
+        <li>Switched from absolute to <strong>relative</strong> joint targets: success 4% → 12%, lifts 18% → 58%.</li>
+        <li>Added DART-style noise copies (arm nudged ~2.5°, image re-rendered) so BC learns to recover.</li>
+        <li>Picked checkpoints by closed-loop success only, because offline loss pointed the wrong way.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Randomization PPO can learn from</h3>
+      <p>At full strength, domain randomization gave PPO no successes to learn from, and training collapsed. I added a curriculum that ramps the randomization in, plus per-factor caps. Each cap was calibrated as the strongest setting that keeps at least ⅔ of the BC policy's lift rate. Randomized training then matched nominal: 95% at 300k steps and 100% at 400k.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Generalizing across cube positions (v2)</h3>
+      <p>I replaced the flattened image features with a <strong>spatial-softmax keypoint head</strong> (32 keypoints per camera), oversampled the cube positions that failed most, and trained with a realistic delay split. Validation went from 30/60 to <strong>51–52/60</strong>, and success under appearance changes rose from 42% to 80–82%.</p>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Matching the real servos (v3)</h3>
+      <p>I fitted per-joint stiffness and damping to real step responses (within 0.15–0.2°) and modeled the servo deadband (up to 2.8° short of target). I also randomized calibration error and per-camera exposure and contrast. Together these cut the old model to ~22% in sim, close to its real hit rate. A 1M-step fine-tune raised success to <strong>49%</strong>, and the robot's weak left side improved from 3/48 to 19/48.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Iterations</h2>
+  <div class="card"><div class="body table-wrap">
+    <table class="data">
+      <thead><tr><th>Iteration</th><th>What changed</th><th>Best sim result</th></tr></thead>
+      <tbody>
+        <tr><td>Old scene, fixed cube</td><td>BC recipe, then PPO with calibrated randomization</td><td>96.5% (from 12% after BC)</td></tr>
+        <tr><td>Latency fix</td><td>Resync action base for relative actions</td><td>93–98% at the real arm's 3-step delay</td></tr>
+        <tr><td>Measured scene, v1</td><td>Human demos with varying cube and bin positions, 3 seeds × 2 conditions</td><td>Validation 30/60</td></tr>
+        <tr><td>v2 recipe</td><td>Keypoint head, hard-layout sampling, realistic delay, appearance randomization</td><td>Validation 51–52/60</td></tr>
+        <tr><td>Camera refit</td><td>Sim camera moved to its measured pose, then fine-tuned</td><td>Validation back to 52/60</td></tr>
+        <tr><td>v3 real-robustness</td><td>Calibration error, fitted servo response, deadband, real-like camera exposure</td><td>49% under real-like settings (from 23%)</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>How results were measured</h2>
+  <div class="card"><div class="body">
+    <ul class="list">
+      <li><strong>Selection and testing kept apart:</strong> checkpoints were chosen on a validation suite, and the reserved final test set was run once. Each evaluation protocol was written down before its results were seen.</li>
+      <li><strong>Strict success:</strong> the cube must rest fully inside the bin, released and settled. Self-contact, tipping or touching the enclosure counts as a failure, checked at every physics substep.</li>
+      <li><strong>Honest uncertainty:</strong> results are counts with Wilson 95% intervals. With 20–72 episodes per number, gaps under ~15 points are treated as noise.</li>
+      <li><strong>Closed-loop only:</strong> every number comes from running the policy, not from offline action error.</li>
+    </ul>
+  </div></div>
+</section>
+
+<section class="section">
+  <h2>Lessons and next steps</h2>
+  <div class="grid cols-2">
+    <div class="card"><div class="body">
+      <h3>What I'd tell myself at the start</h3>
+      <ul class="list">
+        <li>Check the cameras before blaming the policy. The two biggest sim-to-real gaps were camera geometry.</li>
+        <li>Delay is a property of the action interface. Changing what an action is added to fixed it without retraining.</li>
+        <li>Attribute gains carefully. In v2 the nominal run matched the randomized one, so the gain came from the keypoint head and hard-layout sampling.</li>
+        <li>Land each fix as one testable change, with a before/after measurement.</li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="body">
+      <h3>Status</h3>
+      <p>The policy has completed real pick-and-place runs. On the real arm it succeeds on the robot's right side and still struggles on the left and near the base, which matches sim. Next: a 3×3 cube-grid trial on the real arm with labelled failure modes, hand-eye calibration of the wrist camera, and a single unbiased run of the frozen held-out suite.</p>
+    </div></div>
+  </div>
+</section>
+
+<div class="footer">© 2026 Kamyar Momeni · All projects are academic or personal unless noted.</div>
+</div>
+</body>
+</html>
